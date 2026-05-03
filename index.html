@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusGuard AI — Your AI-Powered Attention Coach</title>
+  <meta name="description" content="FocusGuard AI uses real-time computer vision to monitor your focus and keep you on track. AI-powered distraction detection, analytics, and voice alerts — all processed locally." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- TensorFlow.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
+
+  <!-- COCO-SSD -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+
+  <!-- MediaPipe Face Detection -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4/face_detection.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.js" crossorigin="anonymous"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  ANIMATED BACKGROUND CANVAS                        -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  NAVBAR                                            -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <nav id="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo-icon">
+        <i data-lucide="shield-check"></i>
+      </div>
+      <span class="nav-title">FocusGuard <span class="accent">AI</span></span>
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#" class="nav-link active" data-page="home" id="navHome">Home</a></li>
+      <li><a href="#" class="nav-link" data-page="session" id="navSession">Session</a></li>
+      <li><a href="#" class="nav-link" data-page="dashboard" id="navDashboard">Dashboard</a></li>
+      <li><a href="#" class="nav-link" data-page="settings" id="navSettings">Settings</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggleBtn" title="Toggle theme">
+        <i data-lucide="moon"></i>
+      </button>
+      <button class="icon-btn" id="settingsPanelBtn" title="Alert settings">
+        <i data-lucide="settings"></i>
+      </button>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  PAGE: HOME                                        -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="page active" id="pageHome">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-orb"></div>
+      <div class="hero-content">
+        <div class="hero-badge">
+          <i data-lucide="cpu"></i>
+          <span>Powered by TensorFlow.js & MediaPipe</span>
+        </div>
+        <h1 class="hero-title">
+          Focus<span class="accent">Guard</span> AI
+        </h1>
+        <p class="hero-tagline">Your AI-powered attention coach.</p>
+        <p class="hero-sub">Real-time distraction detection using computer vision — all processed <strong>locally on your device.</strong></p>
+        <div class="hero-cta">
+          <button class="btn-primary" id="startSessionBtn">
+            <i data-lucide="play-circle"></i>
+            Start Session
+          </button>
+          <button class="btn-secondary" id="viewAnalyticsBtn">
+            <i data-lucide="bar-chart-2"></i>
+            View Analytics
+          </button>
+        </div>
+      </div>
+
+      <!-- Animated mockup card -->
+      <div class="hero-mockup">
+        <div class="mockup-card glass-card">
+          <div class="mockup-header">
+            <div class="mockup-dot red"></div>
+            <div class="mockup-dot yellow"></div>
+            <div class="mockup-dot green"></div>
+            <span>Live Session</span>
+          </div>
+          <div class="mockup-cam">
+            <div class="hud-corner tl"></div>
+            <div class="hud-corner tr"></div>
+            <div class="hud-corner bl"></div>
+            <div class="hud-corner br"></div>
+            <div class="mockup-face-ring">
+              <div class="mockup-face-ring-inner pulse-ring"></div>
+              <i data-lucide="user" class="mockup-face-icon"></i>
+            </div>
+            <div class="mockup-status-row">
+              <span class="status-badge success"><i data-lucide="check-circle"></i> Face Detected</span>
+              <span class="status-badge danger"><i data-lucide="smartphone"></i> Phone Detected</span>
+            </div>
+          </div>
+          <div class="mockup-stats">
+            <div class="mockup-stat">
+              <span class="stat-label">Focus Score</span>
+              <span class="stat-value accent">87%</span>
+            </div>
+            <div class="mockup-stat">
+              <span class="stat-label">Session</span>
+              <span class="stat-value">24:37</span>
+            </div>
+            <div class="mockup-stat">
+              <span class="stat-label">Alerts</span>
+              <span class="stat-value warn">3</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quote Section -->
+    <div class="quote-section">
+      <div class="quote-card glass-card">
+        <i data-lucide="quote" class="quote-icon"></i>
+        <p class="quote-text" id="quoteText">"The secret of getting ahead is getting started."</p>
+        <p class="quote-author" id="quoteAuthor">— Mark Twain</p>
+        <div class="quote-dots" id="quoteDots"></div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <div class="features-section">
+      <h2 class="section-title">How It Works</h2>
+      <div class="features-grid">
+        <div class="feature-card glass-card">
+          <div class="feature-icon cyan"><i data-lucide="eye"></i></div>
+          <h3>Face & Gaze Tracking</h3>
+          <p>MediaPipe FaceDetection monitors your presence and approximate head pose in real time.</p>
+        </div>
+        <div class="feature-card glass-card">
+          <div class="feature-icon violet"><i data-lucide="smartphone"></i></div>
+          <h3>Object Detection</h3>
+          <p>TensorFlow COCO-SSD detects phones and other distractions in your camera frame.</p>
+        </div>
+        <div class="feature-card glass-card">
+          <div class="feature-icon cyan"><i data-lucide="bell"></i></div>
+          <h3>Smart Voice Alerts</h3>
+          <p>Customizable voice messages using the Web Speech API bring you back to focus instantly.</p>
+        </div>
+        <div class="feature-card glass-card">
+          <div class="feature-icon violet"><i data-lucide="bar-chart-2"></i></div>
+          <h3>Focus Analytics</h3>
+          <p>Session history, focus scores, and daily trends stored securely in your browser.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privacy Banner -->
+    <div class="privacy-banner glass-card">
+      <i data-lucide="shield-check" class="privacy-icon"></i>
+      <div>
+        <strong>100% Private & Local</strong>
+        <p>All video processing happens entirely on your device using your browser's GPU. No video or data is ever sent to any server.</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  PAGE: SESSION                                     -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="page" id="pageSession">
+
+    <!-- Camera Permission Request -->
+    <div class="cam-permission" id="camPermission">
+      <div class="perm-card glass-card">
+        <div class="perm-icon"><i data-lucide="camera"></i></div>
+        <h2>Camera Access Required</h2>
+        <p>FocusGuard AI needs your camera to monitor attention and detect distractions in real time.</p>
+        <div class="perm-privacy glass-card">
+          <i data-lucide="shield-check"></i>
+          <span><strong>Privacy First:</strong> All video processing is done locally on your device. No data is sent to any server.</span>
+        </div>
+        <button class="btn-primary" id="grantCamBtn">
+          <i data-lucide="camera"></i>
+          Grant Camera Access
+        </button>
+        <button class="btn-ghost" id="skipCamBtn">Maybe later</button>
+      </div>
+    </div>
+
+    <!-- Countdown Overlay -->
+    <div class="countdown-overlay" id="countdownOverlay" style="display:none">
+      <div class="countdown-content">
+        <div class="countdown-ring">
+          <span class="countdown-number" id="countdownNum">3</span>
+        </div>
+        <p class="countdown-label">Get Ready!</p>
+      </div>
+    </div>
+
+    <!-- Session Layout (hidden until started) -->
+    <div class="session-layout" id="sessionLayout" style="display:none">
+      <div class="session-header">
+        <div class="session-title-row">
+          <h2><i data-lucide="activity"></i> Live Session</h2>
+          <div class="session-controls">
+            <button class="btn-danger" id="stopSessionBtn">
+              <i data-lucide="square"></i> End Session
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="session-columns">
+
+        <!-- LEFT: Camera Feed -->
+        <div class="session-left">
+          <div class="cam-container glass-card">
+            <div class="cam-header">
+              <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+              <span class="cam-label">Focus Monitor</span>
+            </div>
+            <div class="cam-frame">
+              <div class="hud-corner tl"></div>
+              <div class="hud-corner tr"></div>
+              <div class="hud-corner bl"></div>
+              <div class="hud-corner br"></div>
+              <video id="videoFeed" autoplay muted playsinline></video>
+              <canvas id="detectionCanvas"></canvas>
+            </div>
+            <div class="detection-status">
+              <div class="status-item" id="statusFace">
+                <i data-lucide="user"></i>
+                <span>Face Detected</span>
+                <div class="status-indicator unknown"></div>
+              </div>
+              <div class="status-item" id="statusPhone">
+                <i data-lucide="smartphone"></i>
+                <span>Phone</span>
+                <div class="status-indicator unknown"></div>
+              </div>
+              <div class="status-item" id="statusEyes">
+                <i data-lucide="eye"></i>
+                <span>Eyes on Screen</span>
+                <div class="status-indicator unknown"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Stats -->
+        <div class="session-right">
+
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-card glass-card">
+              <i data-lucide="clock" class="stat-icon cyan"></i>
+              <div class="stat-info">
+                <span class="stat-card-label">Session Duration</span>
+                <span class="stat-card-value" id="statDuration">00:00</span>
+              </div>
+            </div>
+            <div class="stat-card glass-card">
+              <i data-lucide="target" class="stat-icon violet"></i>
+              <div class="stat-info">
+                <span class="stat-card-label">Focus Time</span>
+                <span class="stat-card-value" id="statFocusTime">00:00</span>
+              </div>
+            </div>
+            <div class="stat-card glass-card">
+              <i data-lucide="zap" class="stat-icon warn"></i>
+              <div class="stat-info">
+                <span class="stat-card-label">Distractions</span>
+                <span class="stat-card-value" id="statDistractions">0</span>
+              </div>
+            </div>
+            <div class="stat-card glass-card">
+              <i data-lucide="trending-up" class="stat-icon cyan"></i>
+              <div class="stat-info">
+                <span class="stat-card-label">Focus Score</span>
+                <span class="stat-card-value" id="statFocusScore">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Focus Graph -->
+          <div class="chart-card glass-card">
+            <div class="chart-card-header">
+              <h3><i data-lucide="activity"></i> Real-Time Focus</h3>
+              <span class="chart-update-badge">Updates every 10s</span>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="sessionChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Current Status -->
+          <div class="current-status-card glass-card">
+            <h3><i data-lucide="brain-circuit"></i> AI Status</h3>
+            <div class="ai-status-list" id="aiStatusList">
+              <div class="ai-status-item">
+                <div class="ai-status-spinner"></div>
+                <span>Loading AI models...</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  PAGE: DASHBOARD                                   -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="page" id="pageDashboard">
+    <div class="page-inner">
+      <div class="page-header">
+        <h2 class="page-title"><i data-lucide="bar-chart-2"></i> Analytics Dashboard</h2>
+        <button class="btn-ghost" id="clearHistoryBtn">
+          <i data-lucide="trash-2"></i> Clear History
+        </button>
+      </div>
+
+      <!-- Productivity Score -->
+      <div class="dashboard-top">
+        <div class="prod-score-card glass-card">
+          <h3>Productivity Score</h3>
+          <div class="prod-ring-wrapper">
+            <svg class="prod-ring" viewBox="0 0 120 120">
+              <circle class="prod-ring-bg" cx="60" cy="60" r="50" />
+              <circle class="prod-ring-fill" id="prodRingFill" cx="60" cy="60" r="50" />
+            </svg>
+            <div class="prod-ring-value">
+              <span id="prodScoreVal">—</span>
+              <small>avg score</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Donut Chart -->
+        <div class="donut-card glass-card">
+          <h3>Focus vs Distraction</h3>
+          <div class="chart-wrapper donut-wrapper">
+            <canvas id="donutChart"></canvas>
+          </div>
+          <div class="donut-legend">
+            <span class="legend-item cyan">Focused</span>
+            <span class="legend-item warn">Distracted</span>
+          </div>
+        </div>
+
+        <!-- Daily Bar -->
+        <div class="daily-card glass-card">
+          <h3>7-Day Focus Scores</h3>
+          <div class="chart-wrapper">
+            <canvas id="dailyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Session History Table -->
+      <div class="table-card glass-card">
+        <h3><i data-lucide="list"></i> Session History</h3>
+        <div class="table-wrapper">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Duration</th>
+                <th>Focus Time</th>
+                <th>Distractions</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr class="empty-row">
+                <td colspan="5">No sessions recorded yet. Start a session to see data here.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  PAGE: SETTINGS                                    -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="page" id="pageSettings">
+    <div class="page-inner">
+      <h2 class="page-title"><i data-lucide="settings"></i> Settings</h2>
+
+      <div class="settings-grid">
+
+        <!-- Camera Settings -->
+        <div class="settings-card glass-card">
+          <h3><i data-lucide="camera" class="cyan"></i> Camera</h3>
+          <div class="setting-row">
+            <div class="setting-info">
+              <span>Enable Camera</span>
+              <small>Requires page reload after toggle</small>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggleCamera" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Appearance -->
+        <div class="settings-card glass-card">
+          <h3><i data-lucide="sun" class="cyan"></i> Appearance</h3>
+          <div class="setting-row">
+            <div class="setting-info">
+              <span>Dark Mode</span>
+              <small>Toggle dark/light theme</small>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggleDarkMode" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Data -->
+        <div class="settings-card glass-card">
+          <h3><i data-lucide="database" class="violet"></i> Data & Privacy</h3>
+          <div class="setting-row">
+            <div class="setting-info">
+              <span>Session History</span>
+              <small id="historyCount">0 sessions stored locally</small>
+            </div>
+            <button class="btn-danger-sm" id="clearHistorySettingsBtn">
+              <i data-lucide="trash-2"></i> Clear
+            </button>
+          </div>
+          <div class="setting-divider"></div>
+          <p class="settings-privacy-note">
+            <i data-lucide="shield-check"></i>
+            All data is stored exclusively in your browser's localStorage. Nothing is ever transmitted to external servers.
+          </p>
+        </div>
+
+        <!-- About -->
+        <div class="settings-card glass-card about-card">
+          <h3><i data-lucide="info" class="violet"></i> About FocusGuard AI</h3>
+          <div class="about-content">
+            <div class="about-logo">
+              <i data-lucide="shield-check"></i>
+            </div>
+            <div>
+              <p><strong>FocusGuard AI</strong> is an open-source, browser-native focus monitoring tool built with TensorFlow.js, MediaPipe, and the Web Speech API.</p>
+              <p>It uses real-time computer vision to detect distractions and keep you accountable during study or work sessions — with zero cloud dependency.</p>
+              <div class="about-tags">
+                <span class="tag">TensorFlow.js</span>
+                <span class="tag">MediaPipe</span>
+                <span class="tag">Chart.js</span>
+                <span class="tag">Web Speech API</span>
+                <span class="tag">localStorage</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  ALERT OVERLAY                                     -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="alert-overlay" id="alertOverlay" style="display:none">
+    <div class="alert-content">
+      <div class="alert-pulse-ring"></div>
+      <div class="alert-icon-wrap">
+        <span class="alert-emoji" id="alertEmoji">⚠️</span>
+      </div>
+      <h2 class="alert-title" id="alertTitle">Distraction Detected!</h2>
+      <p class="alert-message" id="alertMessage">Please return your attention to the screen.</p>
+      <div class="alert-progress-bar">
+        <div class="alert-progress-fill" id="alertProgress"></div>
+      </div>
+      <button class="btn-ghost" id="dismissAlertBtn">
+        <i data-lucide="x"></i> Dismiss
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  SETTINGS DRAWER                                   -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="settings-drawer" id="settingsDrawer">
+    <div class="drawer-header">
+      <h3><i data-lucide="bell"></i> Alert Settings</h3>
+      <button class="icon-btn" id="closeDrawerBtn"><i data-lucide="x"></i></button>
+    </div>
+
+    <div class="drawer-body">
+
+      <!-- Custom Alert Message -->
+      <div class="drawer-section">
+        <label>Custom Alert Message</label>
+        <textarea id="alertMessageInput" rows="2" placeholder="Hey! Stay focused. You were distracted."></textarea>
+      </div>
+
+      <!-- Custom Audio Upload -->
+      <div class="drawer-section">
+        <label>Custom Alert Sound (Optional) <small style="float:none; display:block; font-size:0.7rem; color:var(--text-muted); font-weight:normal;">Overrides standard beep. Max 2MB.</small></label>
+        <input type="file" id="customAudioUpload" accept="audio/*" class="drawer-file-input" />
+        <div id="customAudioControls" style="display:none; margin-top: 10px; align-items:center; gap:10px;">
+          <span id="customAudioName" style="font-size:0.8rem; color:var(--primary-cyan); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px;"></span>
+          <button class="btn-danger-sm" id="removeCustomAudioBtn" style="padding:0.2rem 0.5rem; font-size:0.7rem;">Remove</button>
+        </div>
+      </div>
+
+      <!-- Voice Selection -->
+      <div class="drawer-section">
+        <label>Voice</label>
+        <select id="voiceSelect" class="drawer-select">
+          <option value="">Loading voices...</option>
+        </select>
+      </div>
+
+      <!-- Pitch -->
+      <div class="drawer-section">
+        <label>Pitch <span id="pitchVal">1.0</span></label>
+        <input type="range" id="pitchSlider" min="0.5" max="2" step="0.1" value="1" />
+      </div>
+
+      <!-- Rate -->
+      <div class="drawer-section">
+        <label>Rate <span id="rateVal">1.0</span></label>
+        <input type="range" id="rateSlider" min="0.5" max="2" step="0.1" value="1" />
+      </div>
+
+      <!-- Volume -->
+      <div class="drawer-section">
+        <label>Volume <span id="volumeVal">1.0</span></label>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1" />
+      </div>
+
+      <!-- Toggles -->
+      <div class="drawer-section">
+        <div class="drawer-toggle-row">
+          <span>Sound Beep</span>
+          <label class="toggle">
+            <input type="checkbox" id="toggleBeep" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="drawer-toggle-row">
+          <span>Voice Alert</span>
+          <label class="toggle">
+            <input type="checkbox" id="toggleVoice" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Sensitivity -->
+      <div class="drawer-section">
+        <label>Detection Sensitivity</label>
+        <div class="sensitivity-btns" id="sensitivityBtns">
+          <button class="sens-btn" data-value="low">Low</button>
+          <button class="sens-btn active" data-value="medium">Medium</button>
+          <button class="sens-btn" data-value="high">High</button>
+        </div>
+        <small class="sens-hint" id="sensHint">Medium: 5 second grace period</small>
+      </div>
+
+      <button class="btn-primary full-width" id="saveDrawerBtn">
+        <i data-lucide="save"></i> Save Settings
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  CONFIRM MODAL                                     -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="modal-backdrop" id="modalBackdrop" style="display:none">
+    <div class="modal glass-card" id="confirmModal">
+      <div class="modal-icon"><i data-lucide="alert-triangle"></i></div>
+      <h3 id="modalTitle">Clear Session History?</h3>
+      <p id="modalMessage">This will permanently delete all recorded session data from your browser. This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="modalCancelBtn">Cancel</button>
+        <button class="btn-danger" id="modalConfirmBtn">Yes, Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Script -->
+  <script src="app.js"></script>
+</body>
+</html>
